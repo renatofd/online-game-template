@@ -2,6 +2,16 @@
 
 Mudanças do template. Jogos derivados: leia antes de `git merge template/main`. Veja [`docs/TEMPLATE.md`](docs/TEMPLATE.md).
 
+## 0.8.1
+
+Título do menu na direção certa em árabe.
+
+### Corrigido
+- **Título do menu em idiomas da direita para a esquerda:** um título latino com números, como "40 Swords", aparecia como "Swords 40" em árabe. O título agora fica num `<bdi>` e segue a direção das próprias letras.
+
+### Ao atualizar um jogo
+- Nada quebra. O texto do `.ui-title` agora está dentro de um `<bdi>`. Se o jogo forçava `direction: ltr` no título só para contornar isso, pode tirar.
+
 ## 0.8.0
 
 Scanlines opcionais e acertos de direita para a esquerda no celular e no placar.

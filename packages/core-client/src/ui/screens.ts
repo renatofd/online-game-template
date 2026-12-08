@@ -88,7 +88,8 @@ export function menuScreen(i18n: I18n, o: MenuOptions) {
   return h(
     "div",
     { className: "ui-panel ui-menu" },
-    h("h1", { className: "ui-title" }, o.title),
+    // <bdi>: a title is a name, laid out by its own letters ("40 Swords" stays "40 Swords" in Arabic).
+    h("h1", { className: "ui-title" }, h("bdi", {}, o.title)),
     form,
     h(
       "div",
