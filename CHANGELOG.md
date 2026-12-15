@@ -2,6 +2,18 @@
 
 Mudanças do template. Jogos derivados: leia antes de `git merge template/main`. Veja [`docs/TEMPLATE.md`](docs/TEMPLATE.md).
 
+## 0.9.0
+
+Marca e moldura opcionais nas linhas do placar e da lista de jogadores.
+
+### Novo
+- **`ScoreRow.mark`:** função opcional que devolve um nó (uma insígnia, uma bandeira...) desenhado antes do nome, no placar e na lista do Tab. É uma função porque cada lista precisa do seu próprio nó; devolver `null` deixa a linha sem marca. O nó fica num `span.ui-score-mark` com `aria-hidden`.
+- **`ScoreRow.frame`:** nome opcional de moldura, posto como `data-frame` na linha (`li.ui-score-row`) para o CSS do jogo desenhar a borda ou o fundo.
+- **Testes de widgets com DOM:** `happy-dom` entrou como dependência de desenvolvimento; um teste com `// @vitest-environment happy-dom` no topo roda num DOM simulado.
+
+### Ao atualizar um jogo
+- Nada quebra: os dois campos são opcionais. Rode `pnpm install` depois do merge por causa do `happy-dom`.
+
 ## 0.8.1
 
 Título do menu na direção certa em árabe.

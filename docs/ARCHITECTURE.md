@@ -127,7 +127,7 @@ Queda de conexão: o SDK tenta reconectar sozinho e a tela mostra "Reconectando�
 | Novo mapa | `content/maps` (e o tileset em `content/tilesets`); carregados sozinhos (ver `content/README.md`) |
 | Sprite animado novo | `content/sprites/<nome>.png+json` (Aseprite) → `sprite.play(animKey("<nome>", "<tag>"))` |
 | Som ou música nova | Arquivo em `content/audio/sfx` ou `content/audio/music` → `ctx.audio.playSfx("<nome>")` |
-| Placar | `ctx.ui.setScores([{ id, name, score }], meuId)`; os dados vêm de um campo do estado que não passa pela área de interesse (veja `roster`) |
+| Placar | `ctx.ui.setScores([{ id, name, score, mark?, frame? }], meuId)`; os dados vêm de um campo do estado que não passa pela área de interesse (veja `roster`). `mark` é uma função que devolve um nó desenhado antes do nome (insígnia); `frame` vira `data-frame` na linha, para o CSS do jogo |
 | Moderar o chat | Sobrescrever `filterChat(texto, client)` na sala (retorne `null` para descartar) |
 | Tema visual da interface | Sobrescrever variáveis `--ui-*` em `game/client/src/styles.css` |
 | Contas reais | Já funciona com GamePush (`GAMEPUSH_*` no servidor). Exigir conta: `allowGuests = false` na sala. Outro provedor: `registerAccountProvider` (ver ADR 0004) |

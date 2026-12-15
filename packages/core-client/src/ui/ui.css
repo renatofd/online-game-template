@@ -557,6 +557,13 @@ body {
   text-align: end;
 }
 
+/* Optional mark before the name (ScoreRow.mark): a badge or a flag the game draws. */
+.ui-score-mark {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+}
+
 .ui-playerlist {
   position: absolute;
   inset-block-start: 50%;
