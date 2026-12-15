@@ -32,6 +32,10 @@ test("Arabic switches the interface to right-to-left", async ({ page }) => {
   await page.locator(".ui-menu").waitFor();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("button[type=submit]")).toHaveText("العب");
+  // The game title keeps its own direction (a Latin name with digits must not read "Swords 40").
+  const title = page.locator(".ui-title > bdi");
+  await expect(title).toHaveCount(1);
+  expect(await title.evaluate((el) => el.matches(":dir(ltr)"))).toBe(true);
 });
 
 test("chat messages reach other players, in any script", async ({ browser }) => {

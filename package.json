@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.15",
+    "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vitest": "^5.0.4"
   },
@@ -41,5 +42,5 @@
       "@colyseus/loadtest>typescript": "$typescript"
     }
   },
-  "version": "0.8.0"
+  "version": "0.9.0"
 }

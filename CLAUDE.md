@@ -34,7 +34,7 @@ Template for online web games (.io now, MMO-ready later): Phaser 4 client, Colys
 
 - Assets: sprites (`content/sprites/<name>.png+json`, Aseprite json-array with `{frame}` filenames) and audio (`content/audio/{music,sfx}/*`) are auto-discovered in `game/client/src/assets.ts`. Play animations with `animKey(sprite, tag)`.
 - Sound: `ctx.audio.playMusic(key)` / `ctx.audio.playSfx(key)`; volumes are player settings, never hardcode them.
-- HUD: `ctx.ui.toast(text)`, `ctx.ui.setScores(rows, selfId)` (scoreboard + Tab list), chat is built in (rooms: `chat = false` to disable, `filterChat` to moderate).
+- HUD: `ctx.ui.toast(text)`, `ctx.ui.setScores(rows, selfId)` (scoreboard + Tab list; rows may carry `mark: () => Node` before the name and `frame` → `data-frame`), chat is built in (rooms: `chat = false` to disable, `filterChat` to moderate).
 - Games use `ctx.platform` for ads (`ads.showRewarded()` resolves true only if rewarded), `openLeaderboard?.()`, etc. Never call `window.gp` directly.
 - Secrets never go to the client. `VITE_*` values are public by definition.
 

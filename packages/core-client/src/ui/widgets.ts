@@ -7,6 +7,13 @@ export interface ScoreRow {
   id: string;
   name: string;
   score: number;
+  /**
+   * Optional mark drawn before the name (a badge, a flag...). A factory, because
+   * the scoreboard and the Tab list each need their own node; return null for none.
+   */
+  mark?: () => Node | null;
+  /** Optional frame name, set as `data-frame` on the row so the game's CSS can style it. */
+  frame?: string;
 }
 
 /** Short messages at the top of the screen ("Ana joined", "+10"...). */
@@ -32,11 +39,17 @@ function sortRows(rows: ScoreRow[]): ScoreRow[] {
 }
 
 function rowEl(i18n: I18n, rank: number, row: ScoreRow, selfId?: string) {
+  const mark = row.mark?.() ?? null;
   return h(
     "li",
-    { className: row.id === selfId ? "ui-score-row self" : "ui-score-row" },
+    { className: row.id === selfId ? "ui-score-row self" : "ui-score-row", "data-frame": row.frame || undefined },
     h("span", { className: "ui-score-rank" }, i18n.formatNumber(rank)),
-    h("span", { className: "ui-score-name" }, h("bdi", {}, row.name)),
+    h(
+      "span",
+      { className: "ui-score-name" },
+      mark && h("span", { className: "ui-score-mark", "aria-hidden": "true" }, mark),
+      h("bdi", {}, row.name),
+    ),
     h("span", { className: "ui-score-value" }, i18n.formatNumber(row.score)),
   );
 }

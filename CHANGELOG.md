@@ -2,6 +2,28 @@
 
 Mudanças do template. Jogos derivados: leia antes de `git merge template/main`. Veja [`docs/TEMPLATE.md`](docs/TEMPLATE.md).
 
+## 0.9.0
+
+Marca e moldura opcionais nas linhas do placar e da lista de jogadores.
+
+### Novo
+- **`ScoreRow.mark`:** função opcional que devolve um nó (uma insígnia, uma bandeira...) desenhado antes do nome, no placar e na lista do Tab. É uma função porque cada lista precisa do seu próprio nó; devolver `null` deixa a linha sem marca. O nó fica num `span.ui-score-mark` com `aria-hidden`.
+- **`ScoreRow.frame`:** nome opcional de moldura, posto como `data-frame` na linha (`li.ui-score-row`) para o CSS do jogo desenhar a borda ou o fundo.
+- **Testes de widgets com DOM:** `happy-dom` entrou como dependência de desenvolvimento; um teste com `// @vitest-environment happy-dom` no topo roda num DOM simulado.
+
+### Ao atualizar um jogo
+- Nada quebra: os dois campos são opcionais. Rode `pnpm install` depois do merge por causa do `happy-dom`.
+
+## 0.8.1
+
+Título do menu na direção certa em árabe.
+
+### Corrigido
+- **Título do menu em idiomas da direita para a esquerda:** um título latino com números, como "40 Swords", aparecia como "Swords 40" em árabe. O título agora fica num `<bdi>` e segue a direção das próprias letras.
+
+### Ao atualizar um jogo
+- Nada quebra. O texto do `.ui-title` agora está dentro de um `<bdi>`. Se o jogo forçava `direction: ltr` no título só para contornar isso, pode tirar.
+
 ## 0.8.0
 
 Scanlines opcionais e acertos de direita para a esquerda no celular e no placar.
