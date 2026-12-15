@@ -2,6 +2,17 @@
 
 Mudanças do template. Jogos derivados: leia antes de `git merge template/main`. Veja [`docs/TEMPLATE.md`](docs/TEMPLATE.md).
 
+## 0.10.0
+
+Páginas do jogo no menu principal.
+
+### Novo
+- **`GameModule.menuPages`:** lista opcional de `{ id, label, render(ctx) }`. Cada uma vira um botão no menu principal, numa fileira logo abaixo de Jogar (`.ui-menu-pages`, com `data-page` no botão). O `label` é uma chave de texto. Ao clicar, `render` mostra a página no lugar do menu, e roda de novo quando o idioma muda.
+- **`MenuPageContext`:** a página recebe `t`, `audio`, `platform`, `storage`, `refresh()` (redesenha depois de mudar o estado da página) e `back()` (volta ao menu). Esc também volta.
+
+### Ao atualizar um jogo
+- Nada quebra: o campo é opcional.
+
 ## 0.9.0
 
 Marca e moldura opcionais nas linhas do placar e da lista de jogadores.

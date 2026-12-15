@@ -651,3 +651,12 @@ body {
   inline-size: 100%;
   text-align: start;
 }
+
+/* Game pages under Play (GameModule.menuPages). */
+.ui-menu-pages {
+  margin-block-end: 12px;
+}
+
+.ui-menu-pages > .ui-button {
+  flex: 1 1 0;
+}
