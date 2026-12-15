@@ -38,6 +38,11 @@ export interface GameModule<State = unknown> {
    * this step again.
    */
   beforeJoin?: (ctx: BeforeJoinContext) => Promise<JoinChoice | null>;
+  /**
+   * Extra buttons on the main menu, each opening a page of the game
+   * (achievements, credits...). Shown in this order under Play.
+   */
+  menuPages?: MenuPage[];
 
   /** Logical render size in pixels. The canvas is scaled up by whole numbers. Default 640x360. */
   resolution?: { width: number; height: number };
@@ -68,6 +73,33 @@ export interface GameModule<State = unknown> {
   uiSound?: string;
   /** Show the chat UI (Enter to type). Default true. Set false if your rooms disable chat. */
   chat?: boolean;
+}
+
+/** A main menu button and the page it opens. */
+export interface MenuPage {
+  /** Short id: `data-page` on the button, for the game's CSS and tests. */
+  id: string;
+  /** Message key of the button label. */
+  label: string;
+  /**
+   * The page, in place of the menu (DOM, like every core screen). Runs again
+   * when the language changes or when the page calls `ctx.refresh()`: keep
+   * its state outside. Esc and `ctx.back()` return to the menu.
+   */
+  render(ctx: MenuPageContext): HTMLElement;
+}
+
+/** Handed to `MenuPage.render`. */
+export interface MenuPageContext {
+  t: Translate;
+  audio: AudioManager;
+  platform: Platform;
+  /** Saved per game in this browser. */
+  storage: { get(key: string): string | null; set(key: string, value: string): void };
+  /** Renders the page again (after the page's own state changed). */
+  refresh(): void;
+  /** Back to the main menu. */
+  back(): void;
 }
 
 /** What the `beforeJoin` step decided. */

@@ -8,7 +8,15 @@ import {
 } from "@core/shared";
 import Phaser from "phaser";
 import { AudioManager } from "./audio/AudioManager";
-import type { BeforeJoinContext, GameContext, GameModule, JoinChoice, MatchResult } from "./GameModule";
+import type {
+  BeforeJoinContext,
+  GameContext,
+  GameModule,
+  JoinChoice,
+  MatchResult,
+  MenuPage,
+  MenuPageContext,
+} from "./GameModule";
 import { detectLocale, I18n } from "./i18n";
 import { InputManager, isTouchDevice } from "./input";
 import { JoinError, joinRoom } from "./net/session";
@@ -65,6 +73,8 @@ class ClientApp<State> {
   private choice: JoinChoice = {};
   /** Set while the game's `beforeJoin` screen is up; aborting it returns to the menu. */
   private preJoin?: AbortController;
+  /** Set while a game page opened from the main menu is up (Esc goes back). */
+  private menuPageOpen = false;
   /** True between a connection drop and the reconnect (or the final leave). */
   private reconnecting = false;
   private playerName = "";
@@ -157,6 +167,7 @@ class ClientApp<State> {
   // ─── Screens ──────────────────────────────────────────────────────────────
 
   private showMenu() {
+    this.menuPageOpen = false;
     this.ui.hideHud();
     if (this.game.menuMusic) this.audio.playMusic(this.game.menuMusic);
     this.ui.show(() =>
@@ -175,9 +186,33 @@ class ClientApp<State> {
         },
         onFullscreen: toggleFullscreen,
         onSettings: () => this.showSettings(() => this.showMenu()),
+        pages: this.game.menuPages?.map((page) => ({
+          id: page.id,
+          label: this.i18n.t(page.label),
+          onOpen: () => this.showMenuPage(page),
+        })),
         footer: `build ${import.meta.env.VITE_BUILD_ID ?? "dev"}`,
       }),
     );
+  }
+
+  /** A game page opened from the main menu. */
+  private showMenuPage(page: MenuPage) {
+    this.menuPageOpen = true;
+    const render = () => page.render(ctx);
+    const ctx: MenuPageContext = {
+      t: this.i18n.t,
+      audio: this.audio,
+      platform: this.platform,
+      storage: this.storage,
+      refresh: () => {
+        if (this.menuPageOpen) this.ui.show(render);
+      },
+      back: () => {
+        if (this.menuPageOpen) this.showMenu();
+      },
+    };
+    this.ui.show(render);
   }
 
   private showSettings(back: () => void) {
@@ -526,6 +561,10 @@ class ClientApp<State> {
     if (isTextField(e.target)) return;
     if (e.code === "Escape" && this.preJoin) {
       this.cancelPreJoin();
+      return;
+    }
+    if (e.code === "Escape" && this.menuPageOpen) {
+      this.showMenu();
       return;
     }
     if (!this.room) return;

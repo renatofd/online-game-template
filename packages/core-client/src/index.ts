@@ -7,6 +7,8 @@ export type {
   GameUi,
   JoinChoice,
   MatchResult,
+  MenuPage,
+  MenuPageContext,
   SchemaClass,
 } from "./GameModule";
 export * from "./i18n";

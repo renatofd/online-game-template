@@ -45,6 +45,7 @@ Template for online web games (.io now, MMO-ready later): Phaser 4 client, Colys
 - Supported locales (all must be filled): en, pt, es, fr, de, it, tr, ru, ar, hi, id, ja, zh, ko. Use CSS logical properties (inline/block) so RTL works.
 - Read input through `ctx.input` (`InputManager`: keyboard + gamepad + touch). Don't use Phaser keyboard (disabled). `isDown(id)` for held actions, `wasPressed(id)` for one-shot ones (a tap shorter than a frame still counts once).
 - Screens before joining (character/map select) go in `GameModule.beforeJoin`: resolve `{ roomName?, options? }` (or null for the menu); the server validates those join options.
+- Main menu buttons that open game pages (achievements, credits) go in `GameModule.menuPages`: `{ id, label, render(ctx) }`; `ctx.back()` returns to the menu.
 
 ## Maps
 

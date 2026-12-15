@@ -44,6 +44,8 @@ export interface MenuOptions {
   onLocale: (locale: Locale) => void;
   onFullscreen: () => void;
   onSettings: () => void;
+  /** Game pages (achievements, credits...): a button each, under Play. */
+  pages?: { id: string; label: string; onOpen: () => void }[];
   footer?: string;
 }
 
@@ -91,6 +93,15 @@ export function menuScreen(i18n: I18n, o: MenuOptions) {
     // <bdi>: a title is a name, laid out by its own letters ("40 Swords" stays "40 Swords" in Arabic).
     h("h1", { className: "ui-title" }, h("bdi", {}, o.title)),
     form,
+    o.pages &&
+      o.pages.length > 0 &&
+      h(
+        "div",
+        { className: "ui-row ui-menu-pages" },
+        ...o.pages.map((p) =>
+          h("button", { type: "button", className: "ui-button", "data-page": p.id, onclick: p.onOpen }, p.label),
+        ),
+      ),
     h(
       "div",
       { className: "ui-row" },
