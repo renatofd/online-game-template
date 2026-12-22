@@ -62,11 +62,13 @@ export class InterestManager<E extends object & PositionedEntity> {
    * @param entities all entities of the `.view()` collection, by id
    * @param viewerPosition where a viewer is (usually its own entity); undefined = sees only `alwaysVisible`
    * @param alwaysVisible ids a viewer always sees regardless of distance (usually its own entity)
+   * @param canSee false for an entity a viewer must not get even when near (someone else's private loot...)
    */
   update(
     entities: Iterable<[string, E]>,
     viewerPosition: (sessionId: string) => PositionedEntity | undefined,
     alwaysVisible: (sessionId: string) => string | undefined = (sessionId) => sessionId,
+    canSee?: (sessionId: string, id: string) => boolean,
   ) {
     const byId = new Map<string, E>();
     for (const [id, entity] of entities) {
@@ -93,6 +95,8 @@ export class InterestManager<E extends object & PositionedEntity> {
           if (e && (e.x - pos.x) ** 2 + (e.y - pos.y) ** 2 <= this.hideRadius ** 2) next.add(id);
         }
       }
+
+      if (canSee) for (const id of next) if (id !== own && !canSee(sessionId, id)) next.delete(id);
 
       // An entity removed from the collection (or replaced under the same id) is
       // detached, so only still-present instances need an explicit remove.

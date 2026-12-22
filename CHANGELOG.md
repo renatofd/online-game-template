@@ -10,6 +10,7 @@ Imagem que preenche a janela toda, celular em pé, entrada direta na partida e "
 - **`GameModule.fit`:** `"letterbox"` (padrão, como antes: a resolução exata com bordas vazias) ou `"cover"`: a imagem preenche a janela inteira e mostra mais do mundo no lugar das bordas. O zoom continua sendo um número inteiro de pixels do aparelho por pixel do jogo. Num celular segurado no outro sentido (jogo deitado, aparelho em pé) aparece menos para os lados e mais para cima e para baixo, com o personagem em tamanho jogável: combine com `orientation: "any"`.
 - **`GameModule.skipMenu`:** função opcional, chamada uma vez quando o carregamento termina. Se devolver `true`, segue como se a pessoa tivesse apertado Jogar no menu (por exemplo, a primeira visita começa direto numa partida).
 - **`GameContext.playAgain({ choose, options })`:** sai da sala e entra em outra partida sem passar pelo menu, com a última escolha do `beforeJoin`; com `choose: true`, abre o `beforeJoin` de novo.
+- **`InterestManager.update(..., canSee)`:** filtro opcional por jogador, para coisas que só uma pessoa pode ver mesmo estando perto (por exemplo, um baú só dela).
 - **`GameStorage`:** tipo do armazenamento que já ia nos contextos (`get`/`set`).
 
 ### Mudou
