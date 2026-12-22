@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import { I18n } from "../i18n/i18n";
-import { menuScreen } from "./screens";
+import { hudView, menuScreen } from "./screens";
 
 const base = {
   title: "Demo",
@@ -36,5 +36,28 @@ describe("main menu", () => {
   it("has no page row without pages", () => {
     expect(menuScreen(new I18n(), base).querySelector(".ui-menu-pages")).toBeNull();
     expect(menuScreen(new I18n(), { ...base, pages: [] }).querySelector(".ui-menu-pages")).toBeNull();
+  });
+});
+
+describe("HUD bar on touch", () => {
+  const bar = (onChat?: () => void) =>
+    hudView(
+      new I18n(),
+      {
+        onMenu: () => {},
+        canFullscreen: false,
+        onFullscreen: () => {},
+        touch: true,
+        onChat,
+        onPlayers: () => {},
+        widgets: [],
+        gameHud: document.createElement("div"),
+      },
+      document.createElement("div"),
+    ).textContent;
+
+  it("has a chat button only when the game has a chat", () => {
+    expect(bar(() => {})).toContain("💬");
+    expect(bar()).not.toContain("💬");
   });
 });

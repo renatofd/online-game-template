@@ -166,7 +166,8 @@ export interface HudOptions {
   onFullscreen: () => void;
   /** Touch devices get on-screen buttons for chat and the player list. */
   touch: boolean;
-  onChat: () => void;
+  /** Missing when the game has no chat: no button. */
+  onChat?: () => void;
   onPlayers: () => void;
   /** Core widgets (toasts, scoreboard, player list, chat). */
   widgets: HTMLElement[];
@@ -198,6 +199,7 @@ export function hudView(i18n: I18n, o: HudOptions, statsEl: HTMLElement) {
           "⛶",
         ),
       o.touch &&
+        o.onChat &&
         h(
           "button",
           { type: "button", className: "ui-icon-button", "aria-label": i18n.t("chat.open"), onclick: o.onChat },

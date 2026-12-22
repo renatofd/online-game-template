@@ -3,6 +3,7 @@ import type Phaser from "phaser";
 import type { AudioManager } from "./audio/AudioManager";
 import type { MessageCatalog, Translate } from "./i18n";
 import type { ActionBinding, InputManager } from "./input";
+import type { Fit } from "./phaserConfig";
 import type { Platform } from "./platform";
 import type { ResultRow } from "./ui/screens";
 import type { ScoreRow } from "./ui/widgets";
@@ -44,8 +45,23 @@ export interface GameModule<State = unknown> {
    */
   menuPages?: MenuPage[];
 
+  /**
+   * Asked once, when loading ends: true goes on as if Play had been pressed on the main
+   * menu (which is one `beforeJoin` null, Esc or finished match away). For example a first
+   * visit that starts straight in a match. Default: the menu shows.
+   */
+  skipMenu?: (ctx: { storage: GameStorage }) => boolean;
+
   /** Logical render size in pixels. The canvas is scaled up by whole numbers. Default 640x360. */
   resolution?: { width: number; height: number };
+  /**
+   * How the picture meets the window. "letterbox" (default): exactly `resolution`, with empty
+   * borders around it. "cover": the picture fills the window and shows more of the world where
+   * the borders would be; a landscape game on a phone held upright shows less across and more up
+   * and down. With "cover" the game size changes with the window (`scene.scale` "resize" event;
+   * every main camera keeps its centre), so cameras can't count on `resolution`.
+   */
+  fit?: Fit;
   /** Preferred orientation on phones; a "rotate your device" hint shows otherwise. Default "landscape". */
   orientation?: "landscape" | "portrait" | "any";
   /** Canvas background colour. */
@@ -75,6 +91,12 @@ export interface GameModule<State = unknown> {
   chat?: boolean;
 }
 
+/** Saved per game in this browser. */
+export interface GameStorage {
+  get(key: string): string | null;
+  set(key: string, value: string): void;
+}
+
 /** A main menu button and the page it opens. */
 export interface MenuPage {
   /** Short id: `data-page` on the button, for the game's CSS and tests. */
@@ -94,8 +116,7 @@ export interface MenuPageContext {
   t: Translate;
   audio: AudioManager;
   platform: Platform;
-  /** Saved per game in this browser. */
-  storage: { get(key: string): string | null; set(key: string, value: string): void };
+  storage: GameStorage;
   /** Renders the page again (after the page's own state changed). */
   refresh(): void;
   /** Back to the main menu. */
@@ -123,7 +144,7 @@ export interface BeforeJoinContext {
   audio: AudioManager;
   platform: Platform;
   /** Saved per game in this browser, e.g. the last character picked. */
-  storage: { get(key: string): string | null; set(key: string, value: string): void };
+  storage: GameStorage;
   /** Aborted when the player leaves the step another way (Esc goes back to the menu). */
   signal: AbortSignal;
 }
@@ -163,4 +184,10 @@ export interface GameContext<State = unknown> {
   endMatch(result?: MatchResult): void;
   /** Leaves the room and returns to the main menu. */
   exitToMenu(): void;
+  /**
+   * Leaves the room and goes to another match without the menu: joins again with the last
+   * `beforeJoin` choice (a room that is still open, or a new one), with `options` merged over
+   * its join options. With `choose`, runs `beforeJoin` again first (another character...).
+   */
+  playAgain(how?: { choose?: boolean; options?: Record<string, unknown> }): void;
 }
