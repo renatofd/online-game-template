@@ -1,5 +1,3 @@
-import type { Resolution } from "./phaserConfig";
-
 /** How dark the line under each row of art pixels is. */
 const LINE_ALPHA = 0.32;
 /** Below this many screen pixels per art pixel a line would cover the whole row: no scanlines. */
@@ -18,10 +16,7 @@ export class Scanlines {
   private frame = 0;
   private readonly observer: ResizeObserver;
 
-  constructor(
-    private readonly game: HTMLCanvasElement,
-    private readonly res: Resolution,
-  ) {
+  constructor(private readonly game: HTMLCanvasElement) {
     this.el.className = "ui-scanlines";
     this.el.setAttribute("aria-hidden", "true");
     this.el.hidden = true;
@@ -51,7 +46,9 @@ export class Scanlines {
     const dpr = window.devicePixelRatio || 1;
     const width = Math.round(rect.width * dpr);
     const height = Math.round(rect.height * dpr);
-    const perRow = height / this.res.height;
+    // The game canvas has one pixel per art pixel, whatever size the game has now (GameModule.fit).
+    const rows = this.game.height;
+    const perRow = height / rows;
     if (!this.enabled || !host || width === 0 || perRow < MIN_DEVICE_PX) {
       this.el.hidden = true;
       return;
@@ -68,7 +65,7 @@ export class Scanlines {
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = `rgba(0, 0, 0, ${LINE_ALPHA})`;
-    for (let row = 0; row < this.res.height; row++) {
+    for (let row = 0; row < rows; row++) {
       const top = Math.round(row * perRow);
       const bottom = Math.round((row + 1) * perRow);
       const line = Math.max(1, Math.round((bottom - top) / 3));

@@ -4,6 +4,7 @@ export type {
   BeforeJoinContext,
   GameContext,
   GameModule,
+  GameStorage,
   GameUi,
   JoinChoice,
   MatchResult,

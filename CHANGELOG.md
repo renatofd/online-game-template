@@ -2,6 +2,26 @@
 
 Mudanças do template. Jogos derivados: leia antes de `git merge template/main`. Veja [`docs/TEMPLATE.md`](docs/TEMPLATE.md).
 
+## 0.11.0
+
+Imagem que preenche a janela toda, celular em pé, entrada direta na partida e "jogar de novo" sem passar pelo menu.
+
+### Novo
+- **`GameModule.fit`:** `"letterbox"` (padrão, como antes: a resolução exata com bordas vazias) ou `"cover"`: a imagem preenche a janela inteira e mostra mais do mundo no lugar das bordas. O zoom continua sendo um número inteiro de pixels do aparelho por pixel do jogo. Num celular segurado no outro sentido (jogo deitado, aparelho em pé) aparece menos para os lados e mais para cima e para baixo, com o personagem em tamanho jogável: combine com `orientation: "any"`.
+- **`GameModule.skipMenu`:** função opcional, chamada uma vez quando o carregamento termina. Se devolver `true`, segue como se a pessoa tivesse apertado Jogar no menu (por exemplo, a primeira visita começa direto numa partida).
+- **`GameContext.playAgain({ choose, options })`:** sai da sala e entra em outra partida sem passar pelo menu, com a última escolha do `beforeJoin`; com `choose: true`, abre o `beforeJoin` de novo.
+- **`InterestManager.update(..., canSee)`:** filtro opcional por jogador, para coisas que só uma pessoa pode ver mesmo estando perto (por exemplo, um baú só dela).
+- **`GameStorage`:** tipo do armazenamento que já ia nos contextos (`get`/`set`).
+
+### Mudou
+- As scanlines acompanham a altura atual da imagem, e não a resolução fixa (igual em `"letterbox"`).
+
+### Corrigido
+- **Botão de chat no celular:** com `chat: false` o botão 💬 ainda aparecia na barra de toque, sem função. Agora some.
+
+### Ao atualizar um jogo
+- Nada quebra: tudo é opcional. Para usar `fit: "cover"`, a câmera do jogo não pode contar com `resolution`: leia `this.scale.width/height` (ou `cam.width/height`) a cada quadro, ou no evento `resize` de `scene.scale`. Confira também o raio da área de interesse no servidor: uma janela larga vê mais longe.
+
 ## 0.10.0
 
 Páginas do jogo no menu principal.

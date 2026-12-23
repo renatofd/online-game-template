@@ -20,7 +20,7 @@ import type {
 import { detectLocale, I18n } from "./i18n";
 import { InputManager, isTouchDevice } from "./input";
 import { JoinError, joinRoom } from "./net/session";
-import { computeZoom, createPhaserConfig } from "./phaserConfig";
+import { createPhaserConfig, fitToWindow } from "./phaserConfig";
 import { createPlatform, type Platform } from "./platform";
 import { Scanlines } from "./scanlines";
 import { BOOT_SCENE_KEY, BootScene, type BootSceneData } from "./scenes/BootScene";
@@ -124,10 +124,10 @@ class ClientApp<State> {
     this.platform.onPauseChange((paused) => this.onPlatformPause(paused));
     this.playerName = this.storage.get("name") ?? this.platform.getPlayerName() ?? "";
 
-    this.phaser = new Phaser.Game(createPhaserConfig(this.resolution, [], this.game.backgroundColor));
+    this.phaser = new Phaser.Game(createPhaserConfig(this.resolution, [], this.game.backgroundColor, this.game.fit));
     this.phaser.events.on(Phaser.Core.Events.PRE_STEP, () => this.input.update());
     this.audio = new AudioManager(this.phaser.sound, this.storage);
-    this.scanlines = new Scanlines(this.phaser.canvas, this.resolution);
+    this.scanlines = new Scanlines(this.phaser.canvas);
     const savedScanlines = this.storage.get("scanlines");
     this.scanlines.setEnabled(savedScanlines === null ? (this.game.scanlines ?? false) : savedScanlines === "1");
 
@@ -143,7 +143,10 @@ class ClientApp<State> {
     const boot: BootSceneData = {
       preload: (scene) => this.game.preload(scene),
       onProgress: (p) => this.ui.show(() => loadingScreen(this.i18n, p)),
-      onComplete: () => this.showMenu(),
+      onComplete: () => {
+        if (this.game.skipMenu?.({ storage: this.storage })) void this.play();
+        else this.showMenu();
+      },
     };
     this.phaser.scene.start(BOOT_SCENE_KEY, boot);
   }
@@ -460,7 +463,7 @@ class ClientApp<State> {
           canFullscreen: canFullscreen() && isTouchDevice(),
           onFullscreen: toggleFullscreen,
           touch: isTouchDevice(),
-          onChat: () => this.openChat(),
+          onChat: chatEnabled ? () => this.openChat() : undefined,
           onPlayers: () => this.playerList.toggle(),
           widgets: [this.toasts.el, this.scoreboard.el, ...(chatEnabled ? [this.chat.el] : []), this.playerList.el],
           gameHud: this.gameHud,
@@ -492,6 +495,7 @@ class ClientApp<State> {
       },
       endMatch: (result) => this.endMatch(result),
       exitToMenu: () => this.exitToMenu(),
+      playAgain: (how) => this.playAgain(how),
     };
 
     // Dev-only hook for end-to-end tests and console debugging (stripped from production builds).
@@ -534,6 +538,13 @@ class ClientApp<State> {
     );
   }
 
+  /** Straight to another match (GameContext.playAgain). */
+  private playAgain({ choose = false, options }: { choose?: boolean; options?: Record<string, unknown> } = {}) {
+    this.stopMatch();
+    if (choose) void this.play();
+    else void this.join({ ...this.choice, options: { ...this.choice.options, ...options } });
+  }
+
   private exitToMenu() {
     this.stopMatch();
     this.showMenu();
@@ -542,7 +553,7 @@ class ClientApp<State> {
   // ─── Window events ────────────────────────────────────────────────────────
 
   private onResize = () => {
-    this.phaser?.scale.setZoom(computeZoom(this.resolution));
+    if (this.phaser) fitToWindow(this.phaser, this.resolution, this.game.fit ?? "letterbox");
     const wanted = this.game.orientation ?? "landscape";
     // Prefer the screen orientation: the window shrinks when the on-screen keyboard opens.
     const type = screen.orientation?.type;

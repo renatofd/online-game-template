@@ -67,6 +67,8 @@ O jogo exporta um `GameModule` (`game/client/src/index.ts`) e salas que estendem
 export const game: GameModule<ArenaState> = {
   title, id, protocolVersion, roomName, rootSchema,
   resolution, orientation, preload, scenes, gameSceneKey,
+  fit,         // opcional: "letterbox" (bordas) ou "cover" (preenche a janela, mostra mais do mundo)
+  skipMenu,    // opcional: true = segue direto do carregamento, como se apertasse Jogar
   actions,     // ações extras: teclas, botão de gamepad e botão de toque
   messages,    // textos do jogo nos 14 idiomas
   beforeJoin,  // opcional: tela entre "Jogar" e a entrada na sala (personagem, mapa...)
@@ -86,6 +88,7 @@ ctx.audio      // playMusic("theme"), playSfx("join"): volumes do jogador já ap
 ctx.ui         // toast(texto), setScores(linhas) → placar + lista (Tab); chat embutido
 ctx.endMatch({ title, rows })   // tela de resultado
 ctx.exitToMenu()
+ctx.playAgain({ choose })      // outra partida sem passar pelo menu (choose: abre o beforeJoin de novo)
 ```
 
 ```ts
